@@ -71,3 +71,27 @@
 - **Decision & justification:** Student chose to map `SyntaxError` to a human-readable message (Feature 3 requires human-readable errors). Clearing the previous result while loading — justification still owed (see previous entry).
 - **Concepts explained:** semantic `<output>` vs `role="status"`, implicit ARIA roles, narrowing `unknown` errors with `instanceof`.
 - **TODO:** Commit hook/card/App; tests for `temperature.ts`, `openMeteo.ts`, `useWeatherSearch`, App loading/error/success UI.
+
+## 2026-12-14 — Test plan for API, utils, hook and App
+
+- **Did:** Agreed a test plan (20 scenarios): `temperature.test.ts` (conversion + rounding), `openMeteo.test.ts` (results, URL params, not-found, HTTP errors, `temperature_unit`, `signal` passed), `useWeatherSearch.test.ts` (idle, success + °C normalization, not-found, network, invalid JSON, abort on unmount), `App.test.tsx` (loading → card, error shown). Network mocked with a typed `vi.fn<typeof fetch>()` via `vi.stubGlobal` (R4). AI provided the scenario tables and syntax hints; the student writes the tests.
+- **Options considered:** Test the hook directly with `renderHook` vs only through App integration vs both. Criteria: one App test covers hook + WeatherCard + App at once; `renderHook` gives finer control over cancellation and rerender.
+- **Decision & justification:** Both — "`renderHook` to check states and cleanup, App integration tests to check the full search scenario." Student's explanation of `getErrorMessage` order: "`SyntaxError` and `TypeError` are subtypes of `Error`, so they must be checked before the generic `Error`; the order between `SyntaxError` and `TypeError` doesn't matter."
+- **Concepts explained:** `toBeCloseTo` for floats, `waitFor` / `findBy*`, `mockResolvedValueOnce` per request (a `Response` body can be read once), stable `query` reference in `renderHook` to avoid an effect loop, never-resolving promise to test abort on unmount, mutation-style checks.
+- **TODO:** Implement the tests; report actual coverage.
+
+## 2026-12-14 — Test skeletons created by AI
+
+- **Did:** At the student's request, AI created test skeletons (no assertions): `src/utils/temperature.test.ts`, `src/api/openMeteo.test.ts`, `src/hooks/useWeatherSearch.test.ts`, and added two `it.todo` cases plus a `fetch` stub setup to `src/App.test.tsx` (smoke test kept). Each scenario from the agreed test plan is an `it.todo` with a TODO hint comment; shared setup (typed `vi.fn<typeof fetch>()`, `vi.stubGlobal` / `vi.unstubAllGlobals`, `mockReset`) is in place. Imports of the code under test, the `jsonResponse` helper and the `lvivImperial` query are commented out, because unused identifiers fail `oxlint` (`no-unused-vars`) and `tsc`. Current state: `tsc`, lint (0 errors) and format pass; tests 7 passed, 20 todo. Not committed (student asked to confirm first).
+- **Options considered:** n/a — scaffolding for the test plan logged above.
+- **Decision & justification:** Follows "Test plan for API, utils, hook and App" (both `renderHook` and App integration tests).
+- **Concepts explained:** `it.todo` (listed but not run, so no false green), unused imports breaking lint/typecheck, `no-warning-comments` warnings for TODO comments.
+- **TODO:** Student writes the test bodies and uncomments imports; report actual coverage.
+
+## 2026-12-14 — Tests for API, utils, hook and App (review)
+
+- **Did:** Test bodies written with ChatGPT from the AI skeletons: `temperature.test.ts` (4), `openMeteo.test.ts` (8: first result, URL params, not-found, HTTP 500/503, `temperature_unit`, `signal` passed), `useWeatherSearch.test.ts` (7: idle without fetch, success + °F→°C normalization, not-found, network `TypeError`, invalid JSON, abort on unmount, previous request aborted on query change), `App.test.tsx` (smoke + loading → weather card with a deferred geocoding promise + not-found alert). Results: 28/28 tests pass; coverage — statements 93.58%, branches 87.75%, functions 100%, lines 97.29%; `useWeatherSearch.ts` 84.37% statements (lines 31, 84 uncovered). `tsc`, lint (0 errors) and format pass. AI review: no critical issues — mocks are typed, stubbed per test and reset in `afterEach`; assertions target user-visible output and hook results. Optional notes: the pending-promise mocks ignore `AbortSignal`, so a late (stale) response arriving after abort is never exercised and the `catch` abort branch (line 84) stays uncovered; `jsonResponse` helper is duplicated in three files.
+- **Options considered:** n/a — implements the test plan logged above.
+- **Decision & justification:** Follows "Test plan for API, utils, hook and App".
+- **Concepts explained:** a mock that never settles vs a mock that rejects on `abort` (real `fetch` behavior), why `fetch` is called synchronously inside the effect so the signal can be inspected right after `renderHook`.
+- **TODO:** Commit tests; optional — signal-aware mock to test stale responses; Feature 4 (saved locations) state decision.
