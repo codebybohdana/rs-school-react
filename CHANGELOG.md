@@ -31,3 +31,11 @@
 - **Decision & justification:** Option A — "I want to test the component's behavior independently of its internal implementation." Scenarios: search with metric; search with imperial; validation of empty and whitespace-only input; trimming before passing the city; error disappears after typing a valid name.
 - **Concepts explained:** behavior vs implementation detail, mock functions.
 - **TODO:** Write `SearchBar.test.tsx`; later — network mocking strategy for fetch tests.
+
+## 2026-12-14 — SearchBar behavior tests
+
+- **Did:** Student wrote 6 SearchBar tests (RTL + `userEvent`, mocked `onSearch` via `vi.fn()`): default metric search via Enter (`be34d36`), imperial selection, empty input, whitespace-only input, trimming, error disappearing after typing. AI provided a syntax cheat sheet, a test skeleton with `it` titles, and an Act/Assert table per scenario; the student wrote the test bodies. Results: 7/7 tests pass; global coverage — statements 95.45%, branches 83.33%, functions 85.71%, lines 95.45%; `SearchBar.tsx` 100% statements, 90% branches. Lint: 0 errors, 2 `max-lines-per-function` warnings (`SearchBar.tsx`, `SearchBar.test.tsx`); format and build pass.
+- **Options considered:** n/a — implements the testing strategy logged above.
+- **Decision & justification:** Follows "Testing strategy" (Option A). The `max-lines-per-function` warnings are left until the final refactor (student's call).
+- **Concepts explained:** `getBy*` vs `queryBy*`, async `userEvent` actions, Arrange/Act/Assert, asserting that an error appeared before asserting it disappeared, mutation-style check (temporarily removing `.trim()` to confirm the test fails), pre-push runs tests but not coverage.
+- **TODO:** `App.tsx:12` (temporary `handleSearch`) uncovered until fetch replaces it; run `pnpm coverage` before submission.
