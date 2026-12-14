@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { SearchBar } from './components/SearchBar';
-import type { Units } from './types/weather';
+import { WeatherCard } from './components/WeatherCard';
+import { useWeatherSearch } from './hooks/useWeatherSearch';
+import type { SearchQuery, Units } from './types/weather';
 
 export function App() {
-  const [search, setSearch] = useState<{
-    city: string;
-    units: Units;
-  } | null>(null);
+  const [query, setQuery] = useState<SearchQuery | null>(null);
+
+  const { status, result, error } = useWeatherSearch(query);
 
   function handleSearch(city: string, units: Units) {
-    setSearch({ city, units });
+    setQuery({ city, units });
   }
 
   return (
@@ -21,11 +22,11 @@ export function App() {
       </section>
 
       <section aria-label="Results">
-        {search && (
-          <p>
-            Searching for {search.city} ({search.units})
-          </p>
-        )}
+        {status === 'loading' && <output>Loading weather...</output>}
+
+        {status === 'error' && <p role="alert">{error}</p>}
+
+        {status === 'success' && result && <WeatherCard result={result} />}
       </section>
     </main>
   );

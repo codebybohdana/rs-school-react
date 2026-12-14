@@ -19,7 +19,7 @@ export async function geocodeCity(city: string, signal?: AbortSignal): Promise<G
   const response = await fetch(`${GEOCODING_URL}?${params}`, { signal });
 
   if (!response.ok) {
-    throw new Error('Failed to find city');
+    throw new Error(`Location service unavailable (HTTP ${response.status})`);
   }
 
   const data: GeocodingResponse = await response.json();
@@ -27,7 +27,7 @@ export async function geocodeCity(city: string, signal?: AbortSignal): Promise<G
   const result = data.results?.[0];
 
   if (!result) {
-    throw new Error(`Location service unavailable (HTTP ${response.status})`);
+    throw new Error(`City "${city}" not found`);
   }
 
   return result;
