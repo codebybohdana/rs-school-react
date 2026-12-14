@@ -119,3 +119,11 @@
 - **Decision & justification:** `useCallback` — "so components don't depend directly on the reducer."
 - **Concepts explained:** returning the same reference when nothing changes (React bails out of re-rendering), exhaustive switch with `never`, reference vs deep equality in tests (`toBe` vs `toEqual`).
 - **TODO:** Optional reducer/test notes; commit; Feature 5 persistence.
+
+## 2026-12-14 — Reducer committed; same-reference explanation
+
+- **Did:** Reducer, its tests and the Feature 4–6 skeletons committed and pushed by the student. Started Feature 5 (persistence) in `useLocalStorage.ts`, `useLocalStorage.test.ts`, `savedLocationsStorage.ts`, `savedLocationsStorage.test.ts`.
+- **Options considered:** n/a — comprehension check.
+- **Decision & justification:** Student's explanation of returning `state` on a duplicate: "the data hasn't changed, so there's no need to create a new reference to the array." AI added: React compares by reference, so the same reference lets it skip re-rendering, and effects that depend on the list (e.g. `useLocalStorage`) don't re-run.
+- **Concepts explained:** reference equality as React's change signal (`Object.is`).
+- **TODO:** Implement and test persistence; send for review.
