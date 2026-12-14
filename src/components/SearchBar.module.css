@@ -1,0 +1,62 @@
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px 12px;
+  padding: 24px;
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.form label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.form label[for='city'] {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.form label[for='units'] {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.form input {
+  grid-column: 1;
+  grid-row: 2;
+  width: 100%;
+}
+
+.form select {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.form button {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.form [role='alert'] {
+  grid-column: 1 / -1;
+  color: var(--color-error);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 540px) {
+  .form {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px;
+  }
+
+  .form label,
+  .form input,
+  .form select,
+  .form button {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}

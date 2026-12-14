@@ -1,0 +1,24 @@
+.fallback {
+  min-height: 100vh;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  text-align: center;
+}
+
+.fallback h1 {
+  font-size: 2rem;
+  letter-spacing: -0.04em;
+}
+
+.fallback p {
+  color: var(--color-muted);
+  max-width: 400px;
+}
+
+.fallback button {
+  min-width: 140px;
+}
