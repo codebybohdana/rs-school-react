@@ -191,3 +191,27 @@
 - **Decision & justification:** Follows "Error Boundary design (Feature 7)" — student's own justification for placement and recovery still owed.
 - **Concepts explained:** arrow-function class property keeps `this` bound for `onClick`.
 - **TODO:** Commit; student's justification for boundary placement + recovery; layout CSS, refactor of `max-lines-per-function` warnings, deployment, PR, final reconciliation of the decision log.
+
+## 2026-12-14 — Styling approach, warnings policy & deployment target
+
+- **Did:** Error Boundary committed. Chose the styling approach, how to handle lint warnings, and the hosting platform; AI proposed a CSS file structure and a per-component styling plan (no CSS written by AI).
+- **Options considered:** Styling — A one global CSS file vs B CSS Modules per component (criteria: app size, class-name collisions, styles living next to the component). Warnings (`max-lines-per-function`, `no-warning-comments`; 0 errors) — leave, split the largest functions (e.g. move the geocode → forecast chain out of `useWeatherSearch`), remove leftover TODO comments. Deployment — GitHub Pages (needs `base` + workflow) vs Netlify vs Vercel (criteria: setup effort, auto-deploy on push, HTTPS for `crypto.randomUUID()`).
+- **Decision & justification:** Styling — B, CSS Modules for components plus one global file "for base styles, color variables and typography"; target look: modern minimal dashboard with tidy cards, responsive layout, clear buttons and visible loading/error states. Warnings — "fix critical problems, but no large-scale refactor of working logic now" (student's call; there are no lint errors, only warnings). Deployment — Vercel; Declined by student — chose Vercel but gave no reason. Justification still owed.
+- **Concepts explained:** CSS Modules (locally scoped class names, `import styles from './X.module.css'`), CSS custom properties, `data-*` attributes as state hooks for styling, Vercel production vs preview deployments.
+- **TODO:** Implement styles; Vercel setup; PR with live link; student's justification for Vercel and for Error Boundary placement/recovery.
+
+## 2026-12-14 — Deployment & warnings: justifications provided
+
+- **Did:** Student supplied the justifications owed for the deployment choice and the warnings policy; started implementing `global.css` and CSS Modules.
+- **Options considered:** See "Styling approach, warnings policy & deployment target".
+- **Decision & justification:** Vercel — "simple GitHub integration, automatic deployment after push and HTTPS without extra configuration" (resolves the earlier "justification owed"). `max-lines-per-function` warnings left — "so as not to risk working functionality before the deadline."
+- **Concepts explained:** —
+- **TODO:** Styles; Vercel deploy; PR; Error Boundary placement/recovery justification still owed.
+
+## 2026-12-14 — Styles & final review against TASK.md
+
+- **Did:** Styles implemented with ChatGPT (not yet committed): `src/styles/global.css` (imported in `App.tsx`), CSS Modules for App, SearchBar, WeatherCard, SavedLocations (shared by SavedLocationItem) and ErrorBoundary; two-column responsive layout, cards, buttons, loading/error states. Student checked the desktop layout manually; narrow-screen check not yet reported. AI final review (read-only): 71/71 tests pass; coverage statements 93.12%, branches 88.98%, functions 94.44%, lines 96.05% (thresholds 80/50/50/80 met); `tsc`, format, build and `verify:harness` pass; lint 0 errors, 17 warnings (`max-lines-per-function`, leftover TODO comments, one new `no-shadow` for `error` in `App.tsx`). Penalty scan: no `any`, `ts-ignore` or `as` casts in source; the only class component is `ErrorBoundary`; no DOM manipulation in components (`document.querySelector` only in `main.tsx`, from the starter); dependencies are only `react` / `react-dom`. Features 1–8 are covered; remaining technical requirements: deployment and the PR into `functional-components` (base branch exists on `origin`). Optional improvements deferred by the student.
+- **Options considered:** n/a — review.
+- **Decision & justification:** Optional improvements deferred by student — revisit after submission if time allows.
+- **Concepts explained:** —
+- **TODO:** Commit styles; narrow-screen check; Vercel deploy; PR with live link. Decision-log reconciliation: `useState` vs `useReducer` — decided + justified; testing strategy — decided + justified; custom-hook boundary (`useWeatherSearch`, `useLocalStorage`) — decided + justified; `useEffect` correctness (AbortController, per-item effects, `useCallback`) — decided + justified; Error Boundary placement/recovery — Declined by student, justification still owed; clearing the previous search result while loading — Declined by student, justification still owed.

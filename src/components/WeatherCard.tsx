@@ -1,5 +1,6 @@
 import type { SearchResult } from '../types/weather';
 import { formatTemperature } from '../utils/temperature';
+import styles from './WeatherCard.module.css';
 
 interface WeatherCardProps {
   result: SearchResult;
@@ -8,7 +9,7 @@ interface WeatherCardProps {
 
 export function WeatherCard({ result, onSave }: WeatherCardProps) {
   return (
-    <article aria-label={`Weather in ${result.name}`}>
+    <article className={styles['card']} aria-label={`Weather in ${result.name}`}>
       <h2>{result.name}</h2>
 
       <p>{formatTemperature(result.weather.tempC, result.units)}</p>

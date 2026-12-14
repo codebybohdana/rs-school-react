@@ -3,6 +3,7 @@ import { fetchCurrentWeather } from '../api/openMeteo';
 import { getErrorMessage } from '../hooks/useWeatherSearch';
 import type { SavedLocation, WeatherData } from '../types/weather';
 import { formatTemperature, toCelsius } from '../utils/temperature';
+import styles from './SavedLocations.module.css';
 
 interface SavedLocationItemProps {
   location: SavedLocation;
@@ -52,7 +53,7 @@ export function SavedLocationItem({
   }, [status, id, latitude, longitude, units, onRefreshSuccess, onRefreshError]);
 
   return (
-    <li>
+    <li className={styles['item']} data-status={status}>
       <h3>{name}</h3>
 
       {location.weather ? (

@@ -8,6 +8,8 @@ import { savedLocationsReducer } from './state/savedLocationsReducer';
 import { ErrorTrigger } from './components/ErrorTrigger';
 import { loadSavedLocations, SAVED_LOCATIONS_KEY } from './state/savedLocationsStorage';
 import type { SearchQuery, SearchResult, Units, WeatherData } from './types/weather';
+import './styles/global.css';
+import styles from './App.module.css';
 
 export function App() {
   const [query, setQuery] = useState<SearchQuery | null>(null);
@@ -64,14 +66,14 @@ export function App() {
   }, []);
 
   return (
-    <main>
+    <main className={styles['main']}>
       <h1>Weather Dashboard</h1>
 
       <section aria-label="Search">
         <SearchBar onSearch={handleSearch} />
       </section>
 
-      <section aria-label="Results">
+      <section aria-label="Results" className={styles['results']}>
         {status === 'loading' && <output>Loading weather...</output>}
 
         {status === 'error' && <p role="alert">{error}</p>}
@@ -87,7 +89,9 @@ export function App() {
         onRefreshError={handleRefreshError}
       />
 
-      <ErrorTrigger />
+      <footer className={styles['footer']}>
+        <ErrorTrigger />
+      </footer>
     </main>
   );
 }

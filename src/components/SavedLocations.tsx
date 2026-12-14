@@ -1,5 +1,6 @@
 import type { SavedLocation, WeatherData } from '../types/weather';
 import { SavedLocationItem } from './SavedLocationItem';
+import styles from './SavedLocations.module.css';
 
 interface SavedLocationsProps {
   locations: SavedLocation[];
@@ -17,13 +18,13 @@ export function SavedLocations({
   onRefreshError,
 }: SavedLocationsProps) {
   return (
-    <section aria-label="Saved locations">
+    <section className={styles['section']} aria-label="Saved locations">
       <h2>Saved Locations</h2>
 
       {locations.length === 0 ? (
-        <p>No saved locations yet.</p>
+        <p className={styles['empty']}>No saved locations yet.</p>
       ) : (
-        <ul>
+        <ul className={styles['list']}>
           {locations.map((location) => (
             <SavedLocationItem
               key={location.id}
