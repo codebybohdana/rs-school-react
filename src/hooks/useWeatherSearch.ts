@@ -15,7 +15,7 @@ const INITIAL_STATE: SearchState = {
   error: null,
 };
 
-function getErrorMessage(error: unknown): string {
+export function getErrorMessage(error: unknown): string {
   if (error instanceof SyntaxError) {
     return 'The weather service returned an invalid response. Please try again.';
   }

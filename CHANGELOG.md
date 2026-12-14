@@ -159,3 +159,19 @@
 - **Decision & justification:** Follows "Saved locations: state tool decision", "Persistence … decisions" and "callback stability decision".
 - **Concepts explained:** empty dependency array is correct because `dispatch` is stable; variable shadowing.
 - **TODO:** Commit integration incl. untracked Saved* files; per-item refetch in `SavedLocationItem`; SavedLocations tests; App tests for save/remove/persistence.
+
+## 2026-12-14 — Debug: App tests failing with "Element type is invalid"
+
+- **Did:** Per-item refetch implemented with ChatGPT (`SavedLocationItem` effect, `getErrorMessage` exported from `useWeatherSearch.ts`, 9 SavedLocations tests passing). 8 App tests then failed. AI diagnosed (read-only): the new App test code was written into `src/App.tsx` instead of `src/App.test.tsx`, replacing the component. `src/App.tsx` no longer exports `App` (`tsc`: TS2459 in `App.tsx`, `App.test.tsx`, `main.tsx`), so `<App />` renders `undefined`. The "duplicate" tests come from `App.test.tsx` importing `./App`: that import executes the test code now living in `App.tsx`, registering its 5 tests next to the 3 old ones in `App.test.tsx` (8 failures = 5 + 3). The committed component in `5df2ca9` is intact.
+- **Options considered:** n/a — debugging.
+- **Decision & justification:** Unresolved (not student's call) — fix pending the student's action: move the new test code into `App.test.tsx`, restore `App.tsx` from `HEAD`.
+- **Concepts explained:** reading `tsc` errors first when a runtime error says "got undefined", importing a module executes its top-level code, `git restore` to recover a committed file.
+- **TODO:** Apply the fix, rerun `tsc` + tests + coverage, commit refetch.
+
+## 2026-12-14 — Per-item refetch (final review)
+
+- **Did:** Student applied the fix (new App tests moved into `App.test.tsx`, `App.tsx` restored from `HEAD`). Per-item refetch (prepared with ChatGPT): `SavedLocationItem` runs `fetchCurrentWeather` in a `useEffect` only while `status === 'loading'`, with its own `AbortController`, `signal.aborted` checks after `await` and in `catch`, `onRefreshSuccess` with `tempC` normalized via `toCelsius`, `onRefreshError` with `getErrorMessage` (now exported from `useWeatherSearch.ts`); UI shows weather or "No weather data yet.", `<output>` while updating, `role="alert"` on error, Refresh disabled while loading, unique `aria-label`s ("Refresh Lviv (metric)"). Tests: 9 SavedLocations tests (empty state, display, remove/refresh callbacks, loading + disabled, error keeps old weather, refetch success with °F→°C, refetch error, abort on unmount) and App tests for save/remove without duplicates and restore from localStorage. Results: 67/67 pass; coverage statements 92.51%, branches 88.59%, functions 93.75%, lines 95.68%; `tsc`, lint (0 errors), format pass. AI review: no critical issues — stable `useCallback` props keep the effect from re-running on App re-renders, removal during loading aborts via unmount cleanup, StrictMode's double run aborts the first request. Notes: App's refresh handlers (`App.tsx` lines 43, 50, 58) are not exercised by an App-level test; mocks still ignore `AbortSignal`, so a late stale response isn't simulated; `getErrorMessage` lives in a hook module but is used by a component (could move to `src/utils`).
+- **Options considered:** n/a — implements the per-item refetch (A) and `useCallback` decisions logged earlier.
+- **Decision & justification:** Follows "Persistence (Feature 5) & per-item refetch (Feature 6) decisions" and "callback stability decision".
+- **Concepts explained:** label-in-name for `aria-label`, unmount cleanup as cancellation on removal.
+- **TODO:** Commit refetch; Feature 7 — Error Boundary decisions.
