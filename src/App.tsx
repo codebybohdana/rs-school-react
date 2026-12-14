@@ -5,6 +5,7 @@ import { SavedLocations } from './components/SavedLocations';
 import { useWeatherSearch } from './hooks/useWeatherSearch';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { savedLocationsReducer } from './state/savedLocationsReducer';
+import { ErrorTrigger } from './components/ErrorTrigger';
 import { loadSavedLocations, SAVED_LOCATIONS_KEY } from './state/savedLocationsStorage';
 import type { SearchQuery, SearchResult, Units, WeatherData } from './types/weather';
 
@@ -85,6 +86,8 @@ export function App() {
         onRefreshSuccess={handleRefreshSuccess}
         onRefreshError={handleRefreshError}
       />
+
+      <ErrorTrigger />
     </main>
   );
 }
