@@ -127,3 +127,19 @@
 - **Decision & justification:** Student's explanation of returning `state` on a duplicate: "the data hasn't changed, so there's no need to create a new reference to the array." AI added: React compares by reference, so the same reference lets it skip re-rendering, and effects that depend on the list (e.g. `useLocalStorage`) don't re-run.
 - **Concepts explained:** reference equality as React's change signal (`Object.is`).
 - **TODO:** Implement and test persistence; send for review.
+
+## 2026-12-14 — Persistence status check
+
+- **Did:** Checked the state after commit `719addb` ("feat: persist saved locations with useLocalStorage"). The commit contains only the AI skeletons: `readLocalStorage` still returns the fallback (`_key` / `_isValid` unused), the write effect in `useLocalStorage` is empty, `isSavedLocationList` / `normalizeAfterReload` are stubs, and both test files are still 13 `it.todo`. Feature 5 is therefore not implemented yet. Checks: 36 passed, 22 todo; coverage statements 77.98% — `pnpm coverage` fails the 80% threshold; lint 0 errors / 20 warnings; format and build pass. `SavedLocations.tsx`, `SavedLocationItem.tsx`, `SavedLocations.test.tsx` are still untracked.
+- **Options considered:** n/a — status check.
+- **Decision & justification:** Unresolved (not student's call) — no decision in this step.
+- **Concepts explained:** a commit message should describe what the commit actually contains.
+- **TODO:** Implement persistence + tests; commit the untracked Saved* files.
+
+## 2026-12-14 — Persistence implemented (review)
+
+- **Did:** Persistence implemented with ChatGPT (not yet committed): `readLocalStorage` — `getItem` + `JSON.parse` into `unknown` inside `try/catch`, returns the value only if the type guard passes, otherwise the fallback (missing key, corrupted JSON, wrong shape, storage unavailable); `useLocalStorage` — writes `JSON.stringify(value)` in an effect keyed on `[key, value]`, write errors caught silently; `savedLocationsStorage.ts` — `isRecord` / `isFiniteNumber` / `isWeatherData` / `isSavedLocation` guards (checks every `SavedLocation` field incl. `units`, `status`, optional `weather` and `error`), `isSavedLocationList`, `normalizeAfterReload` (`loading` → `success` with weather / `idle` without, error cleared, other items keep their reference), `loadSavedLocations`. Tests: 6 for the hook module (incl. unavailable storage via `vi.spyOn(Storage.prototype, …)` and failing `setItem`), 12 for storage helpers. Results: 56 passed, 9 todo; coverage statements 85.6%, branches 88.23%, functions 82.92%, lines 88.23% (threshold met again); `savedLocationsStorage.ts` 100% statements / 96.66% branches. `tsc`, lint (0 errors), format pass. AI review: no critical issues; no `any` / `as`. Notes: validation is all-or-nothing — one invalid item drops the whole list (consistent with "corrupted → empty list", but a `filter` of valid items is an alternative); reading lives in `readLocalStorage` exported from the hook module while the hook itself only writes — the student should be ready to explain why this still satisfies "persistence in a reusable `useLocalStorage` hook" (decision B).
+- **Options considered:** n/a — implements the persistence decision (B) logged earlier.
+- **Decision & justification:** Follows "Persistence (Feature 5) & per-item refetch (Feature 6) decisions".
+- **Concepts explained:** type guards over `unknown` with `Record<string, unknown>`, `Number.isFinite`, spying on `Storage.prototype` to simulate unavailable storage, `vi.restoreAllMocks`.
+- **TODO:** Commit persistence + untracked Saved* files; App integration (Save, `useReducer` + lazy init, `useLocalStorage`, `useCallback` callbacks).
