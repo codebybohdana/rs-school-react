@@ -1,17 +1,66 @@
-import { useState } from 'react';
+import { useCallback, useReducer, useState } from 'react';
 import { SearchBar } from './components/SearchBar';
 import { WeatherCard } from './components/WeatherCard';
+import { SavedLocations } from './components/SavedLocations';
 import { useWeatherSearch } from './hooks/useWeatherSearch';
-import type { SearchQuery, Units } from './types/weather';
+import { useLocalStorage } from './hooks/useLocalStorage';
+import { savedLocationsReducer } from './state/savedLocationsReducer';
+import { loadSavedLocations, SAVED_LOCATIONS_KEY } from './state/savedLocationsStorage';
+import type { SearchQuery, SearchResult, Units, WeatherData } from './types/weather';
 
 export function App() {
   const [query, setQuery] = useState<SearchQuery | null>(null);
 
   const { status, result, error } = useWeatherSearch(query);
 
+  const [locations, dispatch] = useReducer(savedLocationsReducer, undefined, loadSavedLocations);
+
+  useLocalStorage(SAVED_LOCATIONS_KEY, locations);
+
   function handleSearch(city: string, units: Units) {
     setQuery({ city, units });
   }
+
+  const handleSave = useCallback((result: SearchResult) => {
+    dispatch({
+      type: 'add',
+      location: {
+        ...result,
+        id: crypto.randomUUID(),
+        status: 'success',
+      },
+    });
+  }, []);
+
+  const handleRemove = useCallback((id: string) => {
+    dispatch({
+      type: 'remove',
+      id,
+    });
+  }, []);
+
+  const handleRefresh = useCallback((id: string) => {
+    dispatch({
+      type: 'refreshStart',
+      id,
+    });
+  }, []);
+
+  const handleRefreshSuccess = useCallback((id: string, weather: WeatherData) => {
+    dispatch({
+      type: 'refreshSuccess',
+      id,
+      weather,
+    });
+  }, []);
+
+  const handleRefreshError = useCallback((id: string, error: string) => {
+    dispatch({
+      type: 'refreshError',
+      id,
+      error,
+    });
+  }, []);
 
   return (
     <main>
@@ -26,8 +75,16 @@ export function App() {
 
         {status === 'error' && <p role="alert">{error}</p>}
 
-        {status === 'success' && result && <WeatherCard result={result} />}
+        {status === 'success' && result && <WeatherCard result={result} onSave={handleSave} />}
       </section>
+
+      <SavedLocations
+        locations={locations}
+        onRemove={handleRemove}
+        onRefresh={handleRefresh}
+        onRefreshSuccess={handleRefreshSuccess}
+        onRefreshError={handleRefreshError}
+      />
     </main>
   );
 }

@@ -143,3 +143,19 @@
 - **Decision & justification:** Follows "Persistence (Feature 5) & per-item refetch (Feature 6) decisions".
 - **Concepts explained:** type guards over `unknown` with `Record<string, unknown>`, `Number.isFinite`, spying on `Storage.prototype` to simulate unavailable storage, `vi.restoreAllMocks`.
 - **TODO:** Commit persistence + untracked Saved* files; App integration (Save, `useReducer` + lazy init, `useLocalStorage`, `useCallback` callbacks).
+
+## 2026-12-14 — Persistence: defense of design & invalid-data rule
+
+- **Did:** Student explained the persistence design and confirmed the invalid-data rule before App integration.
+- **Options considered:** Invalid stored data — drop the whole list vs keep only valid items (`filter(isSavedLocation)`).
+- **Decision & justification:** Keep "invalid data → empty list" (student's call, consistent with the corrupted-JSON rule). Design explanation in the student's words: "reading is moved into the `useReducer` lazy initialization to get the saved state immediately during initialization; `useLocalStorage` is responsible for syncing state changes to storage. This way `useReducer` stays the single source of state."
+- **Concepts explained:** single source of truth.
+- **TODO:** App integration (step 3).
+
+## 2026-12-14 — Saved locations wired into App (review)
+
+- **Did:** Integration prepared with ChatGPT (not yet committed): `App.tsx` — `useReducer(savedLocationsReducer, undefined, loadSavedLocations)` (lazy init), `useLocalStorage(SAVED_LOCATIONS_KEY, locations)`, five `useCallback(..., [])` handlers that only `dispatch` (`handleSave` creates `id: crypto.randomUUID()` and `status: 'success'` outside the reducer), `<SavedLocations>` rendered below the results; `WeatherCard.tsx` — `onSave` prop + Save button; `SavedLocations.tsx` — empty state "No saved locations yet." Results: 56 passed, 9 todo; coverage statements 83.33%, branches 87.5%, functions 74.46%, lines 85.6% (App.tsx 68.75% — save/remove/refresh handlers untested, WeatherCard Save click untested); `tsc`, lint (0 errors), format pass. AI review: no critical issues. Notes: handler parameters `result` / `error` shadow the outer variables of the same name; Save gives no feedback after saving (button stays active; duplicates are silently ignored by the reducer); `crypto.randomUUID()` needs a secure context (HTTPS or localhost) — fine for local dev and HTTPS deploy.
+- **Options considered:** n/a — implements the `useReducer`, persistence and `useCallback` decisions logged earlier.
+- **Decision & justification:** Follows "Saved locations: state tool decision", "Persistence … decisions" and "callback stability decision".
+- **Concepts explained:** empty dependency array is correct because `dispatch` is stable; variable shadowing.
+- **TODO:** Commit integration incl. untracked Saved* files; per-item refetch in `SavedLocationItem`; SavedLocations tests; App tests for save/remove/persistence.

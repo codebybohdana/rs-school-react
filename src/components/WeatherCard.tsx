@@ -3,9 +3,10 @@ import { formatTemperature } from '../utils/temperature';
 
 interface WeatherCardProps {
   result: SearchResult;
+  onSave: (result: SearchResult) => void;
 }
 
-export function WeatherCard({ result }: WeatherCardProps) {
+export function WeatherCard({ result, onSave }: WeatherCardProps) {
   return (
     <article aria-label={`Weather in ${result.name}`}>
       <h2>{result.name}</h2>
@@ -13,6 +14,10 @@ export function WeatherCard({ result }: WeatherCardProps) {
       <p>{formatTemperature(result.weather.tempC, result.units)}</p>
 
       <p>Weather code: {result.weather.code}</p>
+
+      <button type="button" onClick={() => onSave(result)}>
+        Save
+      </button>
     </article>
   );
 }
