@@ -16,7 +16,7 @@ export async function geocodeCity(city: string, signal?: AbortSignal): Promise<G
     count: '1',
   });
 
-  const response = await fetch(`${GEOCODING_URL}?${params}`, { signal: signal ?? null });
+  const response = await fetch(`${GEOCODING_URL}?${params}`, { signal });
 
   if (!response.ok) {
     throw new Error('Failed to find city');
@@ -27,7 +27,7 @@ export async function geocodeCity(city: string, signal?: AbortSignal): Promise<G
   const result = data.results?.[0];
 
   if (!result) {
-    throw new Error(`City "${city}" not found`);
+    throw new Error(`Location service unavailable (HTTP ${response.status})`);
   }
 
   return result;
@@ -46,10 +46,10 @@ export async function fetchCurrentWeather(
     temperature_unit: units === 'imperial' ? 'fahrenheit' : 'celsius',
   });
 
-  const response = await fetch(`${FORECAST_URL}?${params}`, { signal: signal ?? null });
+  const response = await fetch(`${FORECAST_URL}?${params}`, { signal });
 
   if (!response.ok) {
-    throw new Error('Failed to fetch weather');
+    throw new Error(`Weather service unavailable (HTTP ${response.status})`);
   }
 
   const data: ForecastResponse = await response.json();

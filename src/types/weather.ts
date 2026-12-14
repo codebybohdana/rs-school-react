@@ -8,11 +8,7 @@ export interface SavedLocation {
   latitude: number;
   longitude: number;
   units: Units;
-  weather?: {
-    tempC: number;
-    code: number;
-    fetchedAt: number;
-  };
+  weather?: WeatherData;
   status: Status;
   error?: string;
 }
@@ -47,9 +43,11 @@ export interface SearchResult {
   latitude: number;
   longitude: number;
   units: Units;
-  weather: {
-    tempC: number;
-    code: number;
-    fetchedAt: number;
-  };
+  weather: WeatherData;
+}
+
+export interface WeatherData {
+  tempC: number;
+  code: number;
+  fetchedAt: number;
 }
