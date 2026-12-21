@@ -59,4 +59,26 @@
 - **Concepts explained:** `useSearchParams`, derived state, `useEffect` dependencies + cleanup, discriminated union state, `replace` navigation.
 - **TODO:** Invalid `page` values (`abc`, `0`, `-3`, `999`) — stage 6 (currently fall back to page 1 for the request without fixing the URL). The smoke unit test now renders `CharactersPage`, which calls the real API — network must be mocked at stage 7.
 - **Student's part:** wrote `CharacterCard` (typed props interface, image with `alt={character.name}`, name, status, species). Checks: lint, format (auto-fixed double quotes), build, unit test all pass.
-- **Explain-back (student):** "`character.id` is a stable identifier; an index may point to a different character after a page change, so React could keep a component's state for the wrong item."
+- **Explain-back (student) — keys:** "`character.id` is a stable identifier; an index may point to a different character after a page change, so React could keep a component's state for the wrong item."
+
+## 2026-12-21 — Stage 4: search reflected in the URL
+
+- **Did:** `SearchForm` component (local `useState` for the typed text, submit calls `onSearch`); `CharactersPage` renders it with `key={search}` so the field re-syncs from the URL on Back/Forward/direct link. Student writes `handleSearch` (one `setSearchParams` call: set/delete `search`, reset `page` to 1).
+- **Options considered:** E1 apply search on submit vs every keystroke vs debounce — criteria: API requests while typing, history entries, extra code. E2 input reads `?search` directly vs local `useState` + applied value in URL — criteria: single source of truth, "typing" vs "applied" search, field value on Back / shared link. Reading: `docs/router.md` → useSearchParams; react.dev → Reacting to input with state.
+- **Decision & justification:**
+  - E1: **search on submit** — "avoids extra API requests and history entries."
+  - E2: **local `useState` for the text being typed; the confirmed search lives in the URL.**
+  - On submit, `search` is set and `page` reset to 1 in **one** `setSearchParams` call; the field must restore its value on Back, Forward and direct links (student's requirement).
+- **Concepts explained:** controlled input, form `onSubmit` + `preventDefault`, resetting component state with `key`, why syncing props→state in `useEffect` is avoided, semantic `<search>` element (Oxlint `prefer-tag-over-role`).
+- **Student's part:** wrote `handleSearch` — one `setSearchParams` call copying previous params, `page` → `1`, set or delete `search`. No `replace`: "a search should stay in the browser history." Checks: lint (1 warning, see TODO), format (editor had switched the file to double quotes — auto-fixed), build, unit test, E2E smoke all pass.
+- **TODO:** Student's editor formats with double quotes — align editor with Oxfmt.
+- **Explain-back (student) — `key` on `SearchForm`:** "Without `key`, after Back the field could still show 'morty' while the URL and the list already show 'rick' — `useState` reads its initial value only on mount."
+
+## 2026-12-21 — Refactor: URL logic → `useCatalogParams`
+
+- **Did:** Moved `parsePage`, the default-`page=1` effect and the student's search handler (renamed `applySearch`, logic unchanged) from `CharactersPage` into `src/hooks/useCatalogParams.ts`, which returns `{ page, search, applySearch }`. `CharactersPage` is now ~25 lines and only composes hooks + components. Oxlint `max-lines-per-function` warning gone.
+- **Options considered:** keep as is (warning only) vs extract URL logic into a hook vs extract the loading/error/success rendering into a component — criteria: reuse in stage 5 (keep `page`/`search` when opening/closing details) and stage 6 (normalizing `?page`), testability, readability.
+- **Decision & justification:** **custom hook `useCatalogParams`** — "separates responsibilities, simplifies `CharactersPage` and prepares it for the next stages."
+- **Concepts explained:** custom hooks as a way to group related logic; behavior-preserving refactor.
+- **Checks:** lint, format, build, unit test, E2E smoke pass. One-off browser check (scratch script, not committed): `/` → `?page=1`, Next → `?page=2`, search "rick" → `?page=1&search=rick`, second search "morty" updates the URL. The remaining scenarios (Back restores the field, direct link, "zzzz", empty search) could not be completed: the Rick and Morty API started answering **429 Too Many Requests** (each list page = 1 API call + 20 avatar requests to the same domain); the 429 has no CORS header, so the browser reports a CORS error and the app correctly shows "Failed to fetch".
+- **TODO:** Student checks the remaining scenarios manually. Rate limiting matters for stages 7–8: real-API E2E runs can be flaky — revisit when deciding the network-mocking strategy (`page.route` vs real API). Error message for network failures is raw ("Failed to fetch") — stage 6.
