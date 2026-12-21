@@ -3,9 +3,10 @@ import { CharacterCard } from './CharacterCard';
 
 interface CharacterListProps {
   characters: Character[];
+  getDetailsLink: (id: number) => string;
 }
 
-export function CharacterList({ characters }: CharacterListProps) {
+export function CharacterList({ characters, getDetailsLink }: CharacterListProps) {
   if (characters.length === 0) {
     return <p>No characters found.</p>;
   }
@@ -14,7 +15,7 @@ export function CharacterList({ characters }: CharacterListProps) {
     <ul>
       {characters.map((character) => (
         <li key={character.id}>
-          <CharacterCard character={character} />
+          <CharacterCard character={character} href={getDetailsLink(character.id)} />
         </li>
       ))}
     </ul>

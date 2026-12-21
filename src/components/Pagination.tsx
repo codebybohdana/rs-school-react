@@ -1,27 +1,20 @@
-import { Link, useSearchParams } from 'react-router';
+import { Link } from 'react-router';
 
 interface PaginationProps {
   page: number;
   totalPages: number;
+  getPageLink: (page: number) => string;
 }
 
-export function Pagination({ page, totalPages }: PaginationProps) {
-  const [searchParams] = useSearchParams();
-
-  // Copy current params so `search` (and anything else) survives a page change.
-  const searchFor = (target: number) => {
-    const params = new URLSearchParams(searchParams);
-    params.set('page', String(target));
-    return `?${params.toString()}`;
-  };
-
+// Presentational: the parent decides what a page URL looks like.
+export function Pagination({ page, totalPages, getPageLink }: PaginationProps) {
   return (
     <nav aria-label="Pagination">
-      {page > 1 ? <Link to={searchFor(page - 1)}>Previous</Link> : <span>Previous</span>}
+      {page > 1 ? <Link to={getPageLink(page - 1)}>Previous</Link> : <span>Previous</span>}
       <span>
         Page {page} of {totalPages}
       </span>
-      {page < totalPages ? <Link to={searchFor(page + 1)}>Next</Link> : <span>Next</span>}
+      {page < totalPages ? <Link to={getPageLink(page + 1)}>Next</Link> : <span>Next</span>}
     </nav>
   );
 }

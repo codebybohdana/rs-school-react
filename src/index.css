@@ -1,0 +1,16 @@
+/* Master-detail: list on the left, details (the Outlet) beside it. */
+.catalog {
+  display: flex;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+
+.catalog__list {
+  flex: 1;
+}
+
+.catalog > aside {
+  position: sticky;
+  top: 1rem;
+  flex: 0 0 18rem;
+}
