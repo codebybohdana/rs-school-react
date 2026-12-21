@@ -38,3 +38,25 @@
   - Cancellation: request functions accept an **`AbortSignal`** (student's answer).
 - **Concepts explained:** `interface`, union types, generics (`Promise<T>`), `fetch` does not throw on 404/500 (`response.ok`), `URLSearchParams`, `AbortSignal`, the `response.json()` trust boundary.
 - **TODO:** Student owns Git operations. Unit tests for the API module come in stage 7.
+- **Explain-back (student):** "`fetch` doesn't reject on 404 because the server did respond — HTTP errors are checked via `response.ok` / `response.status`." "Aborting rejects the pending `fetch` with `AbortError`; we ignore it because cancelling a stale request is normal behavior."
+
+## 2026-12-21 — Note: CI failure on `7de309c`
+
+- **Did:** Reproduced the CI steps locally. Root cause: `pnpm coverage` fails the thresholds (statements 11.53% < 80%) — new API module and pages have no tests yet. All other steps pass.
+- **Options considered:** write tests per stage vs all tests at stage 7 (CI red until then). Lowering thresholds is not an option (task requirement).
+- **Decision & justification:** **All unit tests at stage 7; coverage thresholds stay unchanged** (student). CI `coverage` step is expected to stay red until then.
+
+## 2026-12-21 — Stage 3: character list + URL-synced pagination
+
+- **Did:** `useCharacters` hook (one `useState` holding the finished result + the request key it belongs to; `loading` is derived during render when the key doesn't match — first version set `loading` inside the effect and was rejected by Oxlint `react/set-state-in-effect`; discriminated union loading / success / error; `AbortController` cleanup); `CharactersPage` reads `page` and `search` from `useSearchParams` and adds `?page=1` with `replace` when missing; `CharacterList`; `Pagination` built from `Link`s that keep the other query params. Student writes `CharacterCard`.
+- **Options considered:** D1 page derived from `searchParams` vs mirrored in `useState`; D2 missing `?page` → add with `replace` vs push vs leave URL alone; D3 several `useState` vs `useReducer` vs custom hook; D4 `Link` vs `button` + `setSearchParams` for pagination. Criteria: Back/Forward behavior, single source of truth, impossible states, new-tab / screen-reader semantics, preserving `?search`. Reading: `docs/router.md` → URL values, useSearchParams, Link, Navigating; useNavigate `replace`.
+- **Decision & justification:**
+  - D1: **derive the page from `searchParams`** — "so the URL stays the single source of truth."
+  - D2: **`replace: true` for the default `page=1`** — "to avoid an extra history entry; normal page changes stay in history."
+  - D3: **custom hook `useCharacters` with `useState` inside** — "separates API logic from UI and avoids contradictory request states."
+  - D4: **`Link` for pagination, preserving other query params.**
+  - Structure (student): `CharactersPage`, `useCharacters`, `CharacterList`, `CharacterCard`, `Pagination`.
+- **Concepts explained:** `useSearchParams`, derived state, `useEffect` dependencies + cleanup, discriminated union state, `replace` navigation.
+- **TODO:** Invalid `page` values (`abc`, `0`, `-3`, `999`) — stage 6 (currently fall back to page 1 for the request without fixing the URL). The smoke unit test now renders `CharactersPage`, which calls the real API — network must be mocked at stage 7.
+- **Student's part:** wrote `CharacterCard` (typed props interface, image with `alt={character.name}`, name, status, species). Checks: lint, format (auto-fixed double quotes), build, unit test all pass.
+- **Explain-back (student):** "`character.id` is a stable identifier; an index may point to a different character after a page change, so React could keep a component's state for the wrong item."
