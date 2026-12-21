@@ -26,3 +26,15 @@
 - **Decision & justification:** Implements the logged router decision. Wiring detail proposed by the coach and explained: `BrowserRouter` lives in `main.tsx`, not inside `App`, so tests can wrap `App` in `MemoryRouter`.
 - **Concepts explained:** layout route, `Outlet`, index route, `*` catch-all, `NavLink` vs `Link`, `end` prop, `BrowserRouter` vs `MemoryRouter`.
 - **TODO:** Student still to answer the explain-back questions (`<a href>` vs `Link`; role of `<Outlet />`).
+
+## 2026-12-21 — Stage 2: API module & types
+
+- **Did:** Added `src/api/types.ts` (`Character`, `CharacterStatus` union, `PageInfo`, `CharactersResponse`) and `src/api/characters.ts` (`getCharacters({ page, search }, signal)`, `getCharacter(id, signal)`, `ApiError` with HTTP status). Search 404 → empty result; other non-OK responses → `ApiError`.
+- **Options considered:** (A) separate API module vs `fetch` inside components — criteria: mocking in unit tests, reuse between list and detail, component readability. (B) empty search 404 as empty result vs thrown error — criteria: what the user sees, distinguishing "nothing found" from server/network failure. (C) only used fields vs full response shape; `status` as union vs `string` — criteria: honest types, effort, unexpected API values. Reading: Rick and Morty API docs (Info and Pagination, Character, Filter); MDN Using Fetch → checking `response.ok`.
+- **Decision & justification:**
+  - A: **separate API module** — "separates UI from request logic, reusable, testable."
+  - B: **empty search → empty result**; server/network errors, unknown ID and invalid pagination handled according to their context.
+  - C: **only needed fields; `status` as a union type.**
+  - Cancellation: request functions accept an **`AbortSignal`** (student's answer).
+- **Concepts explained:** `interface`, union types, generics (`Promise<T>`), `fetch` does not throw on 404/500 (`response.ok`), `URLSearchParams`, `AbortSignal`, the `response.json()` trust boundary.
+- **TODO:** Student owns Git operations. Unit tests for the API module come in stage 7.
