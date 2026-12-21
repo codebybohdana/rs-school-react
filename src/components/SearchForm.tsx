@@ -17,7 +17,7 @@ export function SearchForm({ initialValue, onSearch }: SearchFormProps) {
 
   return (
     <search>
-      <form onSubmit={handleSubmit}>
+      <form className="search-form" onSubmit={handleSubmit}>
         <label htmlFor="search">Search by name</label>
         <input
           id="search"

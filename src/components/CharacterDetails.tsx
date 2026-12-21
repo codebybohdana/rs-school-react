@@ -17,8 +17,10 @@ export function CharacterDetails() {
   const { listLink } = useOutletContext<CatalogOutletContext>();
 
   return (
-    <aside>
-      <Link to={listLink}>Close</Link>
+    <aside className="character-details">
+      <Link className="character-details__close" to={listLink}>
+        Close
+      </Link>
 
       {state.status === 'loading' && <p>Loading...</p>}
 

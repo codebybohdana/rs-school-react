@@ -3,16 +3,16 @@ import { NavLink, Outlet } from 'react-router';
 export function Layout() {
   return (
     <>
-      <header>
+      <header className="app-header">
         <h1>Character Catalog</h1>
-        <nav>
+        <nav className="app-nav">
           <NavLink to="/" end>
             Characters
           </NavLink>
           <NavLink to="/about">About</NavLink>
         </nav>
       </header>
-      <main>
+      <main className="app-main">
         <Outlet />
       </main>
     </>

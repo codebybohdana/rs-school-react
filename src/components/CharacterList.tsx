@@ -8,11 +8,11 @@ interface CharacterListProps {
 
 export function CharacterList({ characters, getDetailsLink }: CharacterListProps) {
   if (characters.length === 0) {
-    return <p>No characters found.</p>;
+    return <p className="notice">No characters found.</p>;
   }
 
   return (
-    <ul>
+    <ul className="character-grid">
       {characters.map((character) => (
         <li key={character.id}>
           <CharacterCard character={character} href={getDetailsLink(character.id)} />

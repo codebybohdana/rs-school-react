@@ -9,7 +9,7 @@ interface PaginationProps {
 // Presentational: the parent decides what a page URL looks like.
 export function Pagination({ page, totalPages, getPageLink }: PaginationProps) {
   return (
-    <nav aria-label="Pagination">
+    <nav className="pagination" aria-label="Pagination">
       {page > 1 ? <Link to={getPageLink(page - 1)}>Previous</Link> : <span>Previous</span>}
       <span>
         Page {page} of {totalPages}
