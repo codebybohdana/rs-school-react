@@ -121,3 +121,27 @@
 - **Student's part (G1):** changed the normalization effect's condition from `!searchParams.has('page')` to `searchParams.get('page') !== String(page)` — the raw URL value is compared with the normalized number; when they differ the URL is rewritten to `String(page)` with `replace`, other params kept; `page` added to the effect deps. Coach updated the two outdated comments and the formatter fixed indentation.
 - **Checks (G1):** lint, format, build, unit test, E2E smoke pass. Browser check (visit `/about` first, then the URL, then Back): `/`, `?page=abc`, `?page=0`, `?page=1.5`, `?page=01` → `?page=1`; `?page=-3&search=rick` → `?page=1&search=rick`; `?page=2` unchanged; `/character/1?page=xyz` → `/character/1?page=1`; Back always returns to `/about` (the invalid URL was replaced, not pushed).
 - **TODO:** "Try again" button — deferred by student.
+- **Explain-back (student) — `replace` in normalization vs none in `applySearch`:** "Normalizing the URL is a technical fix of the address, so `replace`; a new search is a user action, so it stays in browser history."
+
+## 2026-12-21 — Stage 7: unit tests (Vitest + RTL) — setup
+
+- **Did:** Test helpers in `src/test/`: `fixtures.ts` (`makeCharacter`, `makeListResponse`), `mockFetch.ts` (`vi.spyOn(globalThis, 'fetch')` + `jsonResponse`), `renderApp.tsx` (`MemoryRouter` + `initialEntries` + a `LocationDisplay` that exposes the current URL). `vitest.setup.ts`: `vi.restoreAllMocks()` after each test. Smoke test rewritten with the helpers — no real network anymore. Coverage after setup: statements 54.4% (target 80%). Test files are colocated next to the code they test.
+- **Options considered:** H1 `vi.spyOn(globalThis, 'fetch')` vs `vi.mock('../api/characters')` vs MSW — criteria: whether our own API logic (G3, `response.ok`) is exercised, setup cost, extra dependency. H2 scope — routing, pagination, details, pure helpers. Reading: Vitest → Mocking; RTL → Queries priority; React Router → Testing.
+- **Decision & justification:**
+  - H1: **`vi.spyOn(globalThis, 'fetch')`** — "tests our API logic too, without real network requests and without extra dependencies."
+  - H2: **test API, routing, pagination, search, details, hooks and error handling.**
+- **Concepts explained:** `MemoryRouter` + `initialEntries`, mocking at the `fetch` boundary, `findBy*` (async, waits) vs `getBy*` (sync), restoring mocks between tests, coverage thresholds in CI.
+- **TODO:** —
+
+## 2026-12-21 — Stage 7: unit tests — implementation
+
+- **Student's part:** wrote the 404 routing test in `src/App.test.tsx` — `renderApp('/some/unknown/page')`, `getByRole('heading', { name: /404/ })`, back link `toHaveAttribute('href', '/')`; synchronous `getBy*` because the page renders without a request. Coach added the `u` regex flag (Oxlint `require-unicode-regexp`) and the formatter fixed quotes.
+- **Did (coach):** 39 tests in 5 files, network mocked via `vi.spyOn(globalThis, 'fetch')` only:
+  - `src/App.test.tsx` — routing: `/` → list, unknown route → 404, `/about` + course link, nav links + `active` class.
+  - `src/api/characters.test.ts` — request URL (`page`, trimmed `name`, no `name` for blank search), G3 (404 on page 1 with search → empty, on page 99 → `ApiError(404)`), other HTTP errors → `ApiError`, `getCharacter` by id and 404.
+  - `src/api/errorMessage.test.ts` — `ApiError` vs `TypeError` messages (G5).
+  - `src/pages/CharactersPage.test.tsx` — loading → list + pagination; `/` → `?page=1`; `?page=abc|0|-3|1.5&search=rick` → `?page=1&search=rick` (G1); the URL's page is requested; Next / Previous update the URL, no link past the edges; pagination keeps `search`; out-of-range → "Page not found." + link to page 1 (G2); network failure message; search on submit only, trimmed, resets page to 1; field filled from the URL; cleared search removes the param; "No characters found.".
+  - `src/components/CharacterDetails.test.tsx` — nothing selected on first load; opening keeps page + search in the URL and the list stays; loading indicator (response held "in flight" with a pending promise); Close returns to the list with the same params; Next closes details (F6); invalid ids → "Character not found" with 0 detail requests (G4); API 404; server 500 message with Close still visible.
+- **Concepts explained:** testing behavior through the UI instead of hooks directly, `within()` to scope queries, `it.each` for table-driven cases, flaky tests (a mock that answers instantly hides the loading state → hold the response with a pending promise), checking that a test can fail.
+- **Checks:** harness, lint (0 warnings — long `describe` blocks split, not the rule disabled), format, build, E2E smoke pass. `pnpm coverage`: **statements 98.4%, branches 93.67%, functions 100%, lines 98.36%** (thresholds 80/50/50/80 unchanged). Tests run 4× in a row green. Mutation check: removing `&& page === 1` (G3) fails 2 tests; restoring the old G1 condition fails 4 tests; code restored afterwards.
+- **TODO:** Uncovered: the "aborted request" early return in both fetch hooks (covered by the race-condition browser check in stage 6, not by unit tests).
