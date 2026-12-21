@@ -1,12 +1,20 @@
-import { Link, useParams } from 'react-router';
+import { Link, useOutletContext, useParams } from 'react-router';
 import { ApiError } from '../api/characters';
+import { errorMessage } from '../api/errorMessage';
 import { useCharacter } from '../hooks/useCharacter';
-import { useCatalogParams } from '../hooks/useCatalogParams';
+import type { CatalogOutletContext } from '../pages/CharactersPage';
+
+// "abc", "0", "-1", "1.5" → null: no request is sent for an id that can't exist.
+function parseId(value: string | undefined): number | null {
+  const id = Number(value);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
 
 export function CharacterDetails() {
   const { id } = useParams();
-  const state = useCharacter(Number(id));
-  const { listLink } = useCatalogParams();
+  const state = useCharacter(parseId(id));
+  // From <Outlet context> in CharactersPage — no second copy of the URL-normalizing hook here.
+  const { listLink } = useOutletContext<CatalogOutletContext>();
 
   return (
     <aside>
@@ -18,7 +26,7 @@ export function CharacterDetails() {
         <p role="alert">
           {state.error instanceof ApiError && state.error.status === 404
             ? 'Character not found'
-            : 'Something went wrong'}
+            : errorMessage(state.error)}
         </p>
       )}
 

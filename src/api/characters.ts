@@ -34,8 +34,9 @@ export async function getCharacters(
 
   const response = await fetch(`${BASE_URL}?${params.toString()}`, { signal });
 
-  // The API answers "nothing matched" with 404 — for search that is an empty result, not an error.
-  if (response.status === 404 && name) {
+  // The API answers both "nothing matched" and "no such page" with 404. Only page 1 of a search
+  // can mean "nothing matched"; on later pages it means the page doesn't exist.
+  if (response.status === 404 && name && page === 1) {
     return EMPTY_RESPONSE;
   }
   if (!response.ok) {

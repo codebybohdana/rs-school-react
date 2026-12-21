@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 
-// Stage 6: invalid values like "abc", "0", "-3" fall back to 1 here, but the URL is not fixed yet.
+// Missing or invalid values (null, "abc", "0", "-3", "1.5") become 1; the effect below fixes the URL.
 function parsePage(value: string | null): number {
   const page = Number(value);
   return Number.isInteger(page) && page > 0 ? page : 1;
@@ -36,19 +36,20 @@ export function useCatalogParams() {
   const page = parsePage(searchParams.get('page'));
   const search = searchParams.get('search') ?? '';
 
-  // The page number must always be in the URL; add it without creating a history entry.
+  // The URL must always show the page that is on screen: if the raw value differs from the
+  // normalized one (missing, "abc", "-3", "01"), rewrite it without creating a history entry.
   useEffect(() => {
-    if (!searchParams.has('page')) {
+    if (searchParams.get('page') !== String(page)) {
       setSearchParams(
         (prev) => {
           const next = new URLSearchParams(prev);
-          next.set('page', '1');
+          next.set('page', String(page));
           return next;
         },
         { replace: true },
       );
     }
-  }, [searchParams, setSearchParams]);
+  }, [page, searchParams, setSearchParams]);
 
   // A new search is a user action: keep it in history (no replace) and go back to page 1.
   // Navigates to "/" so open details close — the selected character may not be in the new results.

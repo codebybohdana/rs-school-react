@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getCharacter } from '../api/characters';
+import { ApiError, getCharacter } from '../api/characters';
 import type { Character } from '../api/types';
 
 // Same pattern as useCharacters: one result tagged with the id it belongs to; loading is derived.
@@ -10,10 +10,20 @@ export type CharacterState =
 
 type FinishedState = Exclude<CharacterState, { status: 'loading' }>;
 
-export function useCharacter(id: number): CharacterState {
+const INVALID_ID: FinishedState = {
+  status: 'error',
+  error: new ApiError(404, 'Character not found'),
+};
+
+// `null` = the id in the URL is not a valid one. Hooks can't be called conditionally, so the
+// hook is always called and decides itself not to fetch.
+export function useCharacter(id: number | null): CharacterState {
   const [result, setResult] = useState<{ id: number; state: FinishedState } | null>(null);
 
   useEffect(() => {
+    if (id === null) {
+      return;
+    }
     const controller = new AbortController();
 
     getCharacter(id, controller.signal)
@@ -35,6 +45,9 @@ export function useCharacter(id: number): CharacterState {
     return () => controller.abort();
   }, [id]);
 
+  if (id === null) {
+    return INVALID_ID;
+  }
   if (result?.id !== id) {
     return { status: 'loading' };
   }

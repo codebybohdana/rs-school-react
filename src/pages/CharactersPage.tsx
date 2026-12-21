@@ -1,13 +1,20 @@
 import { Outlet } from 'react-router';
 import { CharacterList } from '../components/CharacterList';
+import { ListError } from '../components/ListError';
 import { Pagination } from '../components/Pagination';
 import { SearchForm } from '../components/SearchForm';
 import { useCatalogParams } from '../hooks/useCatalogParams';
 import { useCharacters } from '../hooks/useCharacters';
 
+// What CharactersPage hands to its child route (CharacterDetails) through <Outlet context>.
+export interface CatalogOutletContext {
+  listLink: string;
+}
+
 export function CharactersPage() {
-  const { page, search, applySearch, detailsLink, pageLink } = useCatalogParams();
+  const { page, search, applySearch, detailsLink, listLink, pageLink } = useCatalogParams();
   const state = useCharacters(page, search);
+  const outletContext: CatalogOutletContext = { listLink };
 
   return (
     <section>
@@ -16,7 +23,9 @@ export function CharactersPage() {
       <div className="catalog">
         <div className="catalog__list">
           {state.status === 'loading' && <p>Loading…</p>}
-          {state.status === 'error' && <p role="alert">{state.error.message}</p>}
+          {state.status === 'error' && (
+            <ListError error={state.error} firstPageLink={pageLink(1)} />
+          )}
           {state.status === 'success' && (
             <>
               <CharacterList characters={state.data.results} getDetailsLink={detailsLink} />
@@ -27,7 +36,7 @@ export function CharactersPage() {
           )}
         </div>
         {/* Child route renders here: nothing on "/", CharacterDetails on "/character/:id". */}
-        <Outlet />
+        <Outlet context={outletContext} />
       </div>
     </section>
   );
