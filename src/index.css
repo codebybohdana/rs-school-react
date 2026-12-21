@@ -1,0 +1,380 @@
+/* ---------- Design tokens ---------- */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --text: #1c1f24;
+  --muted: #5f6672;
+  --border: #e3e6eb;
+  --accent: #2f6fde;
+  --accent-soft: #e8f0fd;
+  --alive: #1f9d55;
+  --dead: #d64545;
+  --unknown: #8a919c;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgb(16 24 40 / 6%), 0 1px 3px rgb(16 24 40 / 10%);
+  --shadow-hover: 0 6px 16px rgb(16 24 40 / 12%);
+
+  color: var(--text);
+  background: var(--bg);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: var(--accent);
+}
+
+/* Visible keyboard focus everywhere (accessibility). */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---------- Layout ---------- */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem clamp(1rem, 4vw, 2rem);
+  background: rgb(255 255 255 / 90%);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+}
+
+.app-nav {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.app-nav a {
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  color: var(--muted);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.app-nav a:hover {
+  color: var(--text);
+  background: var(--bg);
+}
+
+.app-nav a.active {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.app-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem clamp(1rem, 4vw, 2rem) 3rem;
+}
+
+.app-main h2 {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+}
+
+/* ---------- Search ---------- */
+.search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.search-form label {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.search-form input {
+  flex: 1 1 16rem;
+  max-width: 28rem;
+  padding: 0.6rem 0.8rem;
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.search-form input:focus-visible {
+  border-color: var(--accent);
+}
+
+.search-form button {
+  padding: 0.6rem 1.2rem;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.search-form button:hover {
+  filter: brightness(1.08);
+}
+
+/* ---------- Master-detail ---------- */
+.catalog {
+  display: flex;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+
+.catalog__list {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------- Character grid & cards ---------- */
+.character-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.character-card {
+  height: 100%;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition:
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.character-card:hover {
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-2px);
+}
+
+.character-card__link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.character-card img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: var(--border);
+}
+
+.character-card h3 {
+  margin: 0.75rem 0.9rem 0.25rem;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.character-card p {
+  margin: 0 0.9rem 0.25rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.character-card p:last-child {
+  margin-bottom: 0.9rem;
+}
+
+/* Status dot — the text stays, the color is only a visual extra. */
+.status::before {
+  content: '';
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.4rem;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: var(--unknown);
+}
+
+.status[data-status='Alive']::before {
+  background: var(--alive);
+}
+
+.status[data-status='Dead']::before {
+  background: var(--dead);
+}
+
+/* ---------- Details panel ---------- */
+.character-details {
+  position: sticky;
+  top: 5rem;
+  flex: 0 0 20rem;
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.character-details__close {
+  display: inline-block;
+  margin-bottom: 1rem;
+  padding: 0.35rem 0.8rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.character-details__close:hover {
+  color: var(--text);
+  background: var(--bg);
+}
+
+.character-details img {
+  width: 100%;
+  border-radius: 8px;
+}
+
+.character-details h2 {
+  margin: 1rem 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+.character-details p {
+  margin: 0.25rem 0;
+  color: var(--muted);
+}
+
+/* ---------- Pagination ---------- */
+.pagination {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.pagination a,
+.pagination > span:first-child,
+.pagination > span:last-child {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  text-decoration: none;
+}
+
+.pagination a {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.pagination a:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Disabled Previous / Next (rendered as <span>, not a link). */
+.pagination > span:first-child,
+.pagination > span:last-child {
+  opacity: 0.45;
+}
+
+/* ---------- Messages ---------- */
+.notice,
+[role='alert'] {
+  padding: 1rem 1.25rem;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+[role='alert'] {
+  color: var(--dead);
+  border-style: solid;
+}
+
+[role='alert'] p {
+  margin: 0 0 0.5rem;
+}
+
+/* ---------- Mobile ---------- */
+@media (width <= 768px) {
+  .catalog {
+    display: block;
+  }
+
+  /* On small screens the details open as a full-screen sheet over the list. */
+  .character-details {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    overflow-y: auto;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .character-details img {
+    max-width: 20rem;
+    margin: 0 auto;
+  }
+
+  .character-grid {
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 0.75rem;
+  }
+}
+
+/* Respect users who turned off animations. */
+@media (prefers-reduced-motion: reduce) {
+  .character-card {
+    transition: none;
+  }
+
+  .character-card:hover {
+    transform: none;
+  }
+}
